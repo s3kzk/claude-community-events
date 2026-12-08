@@ -1,0 +1,30 @@
+name: pii-check
+
+# 公開してはいけない語（主催者の個人情報）が入っていないかを、push と PR のたびに検査する。
+# 弾く語の一覧は Secret PII_PATTERNS にある（リポジトリには置かない）。
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: poppler を入れる（PDF の文字とメタデータを読むため）
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+      - name: テスト
+        run: python3 -m unittest scripts/test_pii_check.py
+      - name: ファイル一式を検査
+        env:
+          PII_PATTERNS: ${{ secrets.PII_PATTERNS }}
+        run: python3 scripts/pii-check.py --tree HEAD
+      - name: すべてのコミットのメッセージと作者を検査
+        env:
+          PII_PATTERNS: ${{ secrets.PII_PATTERNS }}
+        run: python3 scripts/pii-check.py --commits HEAD

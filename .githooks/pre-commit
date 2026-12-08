@@ -1,0 +1,3 @@
+#!/bin/sh
+# commit する内容（index）に公開してはいけない語が無いかを検査する
+exec python3 "$(git rev-parse --show-toplevel)/scripts/pii-check.py" --staged
