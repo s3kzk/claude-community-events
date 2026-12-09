@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>こもれび村</title>
+<style>
+:root{--paper:#f7eeda;--ink:#4a3524;--ink2:#8a715a;--line:#dccdaa;--acc:#c8643c;--good:#6f9b4c;--bad:#c2553f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2e2a20;color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;overflow:hidden}
+#app{display:flex;height:100%}
+#stage{position:relative;flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px}
+#cv{display:block;border-radius:8px;box-shadow:0 6px 30px rgba(0,0,0,.55)}
+#hud{position:absolute;top:18px;left:20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{background:rgba(247,238,218,.93);border:1px solid #6b4a2e;border-radius:18px;padding:5px 12px;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.3);white-space:nowrap}
+#orb{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+.spd{display:flex;gap:2px;padding:3px 5px}
+.spd button{border:0;background:none;font:inherit;font-size:12px;color:var(--ink);padding:3px 8px;border-radius:12px;cursor:pointer}
+.spd button.on{background:var(--acc);color:#fff}
+#ticker{position:absolute;left:20px;bottom:18px;max-width:70%;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+#ticker div{background:rgba(40,28,16,.74);color:#fbeed0;font-size:12.5px;padding:4px 11px;border-radius:12px;width:fit-content;max-width:100%}
+#hint{position:absolute;top:60px;left:20px;background:rgba(40,28,16,.74);color:#fbeed0;font-size:12.5px;padding:5px 12px;border-radius:12px;transition:opacity .6s}
+#panel{width:396px;flex:none;background:var(--paper);display:flex;flex-direction:column;border-left:3px solid #6b4a2e;box-shadow:-4px 0 18px rgba(0,0,0,.35)}
+#phead{padding:14px 16px 10px;border-bottom:1px solid var(--line);background:linear-gradient(#fbf4e2,#f3e7cb)}
+#pbody{flex:1;overflow:auto;padding:4px 16px 28px}
+h1{font-size:19px;margin:0;letter-spacing:.08em}
+.sub{font-size:12px;color:var(--ink2);margin-top:3px;line-height:1.5}
+h2{font-size:13px;margin:16px 0 7px;color:var(--acc);letter-spacing:.1em;border-bottom:1px dashed var(--line);padding-bottom:3px}
+.chips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.chip{border:1px solid var(--line);background:#fffaf0;border-radius:8px;padding:6px 6px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;text-align:left;line-height:1.3}
+.chip:hover{border-color:var(--acc)}
+.chip small{display:block;color:var(--ink2);font-size:10.5px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;border:1px solid rgba(0,0,0,.25)}
+.who{display:flex;gap:12px;align-items:center}
+.who canvas{background:radial-gradient(#fffaf0,#ead9b4);border:1px solid var(--line);border-radius:50%;flex:none}
+.back{border:0;background:none;color:var(--acc);font:inherit;font-size:12px;cursor:pointer;padding:0;margin-bottom:6px}
+.needs{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:3px 8px;font-size:11px;color:var(--ink2);margin-top:8px;align-items:center}
+.meter{height:6px;background:#e6d8b8;border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc)}
+.tabs{display:flex;gap:4px;margin-top:10px}
+.tab{flex:1;border:1px solid var(--line);border-bottom:0;background:#efe2c4;font:inherit;font-size:13px;color:var(--ink2);padding:6px 0;border-radius:8px 8px 0 0;cursor:pointer}
+.tab.on{background:var(--paper);color:var(--ink);font-weight:bold}
+.rel{display:grid;grid-template-columns:78px 1fr 58px;align-items:center;gap:2px 8px;padding:6px 2px;border-bottom:1px dotted var(--line);cursor:pointer;font-size:13px}
+.rel:hover{background:#fffaf0}
+.bar{position:relative;height:10px;background:#e6d8b8;border-radius:5px}
+.bar i{position:absolute;top:0;bottom:0;border-radius:5px}
+.bar:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#a8946c}
+.bar b{position:absolute;top:-4px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;border:1.5px solid var(--ink);background:#fff}
+.lab{font-size:12px;text-align:right}
+.why{grid-column:1/-1;font-size:11px;color:var(--ink2);line-height:1.4}
+.legend{font-size:11px;color:var(--ink2);margin:8px 0 2px;line-height:1.5}
+.diary{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;background:repeating-linear-gradient(#fffaf0,#fffaf0 27px,#e9dcc0 28px);line-height:28px;padding:0 12px 28px;border:1px solid var(--line);border-radius:4px;font-size:14px;margin-top:10px}
+.dday{font-weight:bold;color:var(--acc);letter-spacing:.1em}
+.dt{color:var(--ink2);font-size:11px;margin-right:6px;font-family:sans-serif}
+.sum{color:#6b4a2e;font-style:italic}
+.log{list-style:none;margin:0;padding:0;font-size:12.5px;line-height:1.55}
+.log li{padding:4px 0 4px 10px;border-left:3px solid var(--line);margin-bottom:4px}
+.log li.fight{border-color:var(--bad)}.log li.makeup,.log li.kind{border-color:var(--good)}.log li.rumor{border-color:#8a5fb0}.log li.gift{border-color:#d98aa5}.log li.trade{border-color:#c9a544}
+.rum{border:1px solid var(--line);background:#fffaf0;border-radius:6px;padding:7px 10px;margin-bottom:8px;font-size:13px;line-height:1.55}
+.rum .meta{font-size:11px;color:var(--ink2)}
+.rum summary{cursor:pointer;font-size:11.5px;color:var(--acc);margin-top:3px}
+.rum ol{margin:4px 0 0;padding-left:18px;font-size:12px}
+.rum .chg{background:#f6d9c8;border-radius:3px;padding:0 3px}
+.truth{font-size:12px;border-left:3px solid var(--good);padding-left:7px;margin-top:4px}
+.empty{color:var(--ink2);font-size:12.5px;padding:10px 0}
+@media(max-width:860px){#app{flex-direction:column}#panel{width:auto;height:48%;border-left:0;border-top:3px solid #6b4a2e}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hud">
+      <div class="pill"><span id="orb"></span><span id="clock"></span></div>
+      <div class="pill spd" id="spd"></div>
+    </div>
+    <div id="hint">村人（寝ているときは家）をクリックすると、気持ちと日記が読めます</div>
+    <div id="ticker"></div>
+  </div>
+  <aside id="panel"><div id="phead"></div><div id="pbody"></div></aside>
+</div>
+<script>
+'use strict';
+// ───────── 基本 ─────────
+const W=1280,H=820;
+const qs=new URLSearchParams(location.search);
+const seed=+qs.get('seed')||((Math.random()*1e9)|0);
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=mulberry(seed);              // 村の出来事を決める乱数
+const VR=mulberry(seed^0x5bd1e995);  // 描画だけに使う乱数（出来事に影響させない）
+const rnd=(a=1,b)=>b===undefined?R()*a:a+R()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(R()*a.length)];
+const chance=p=>R()<p;
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ───────── 時間 ─────────
+const T={day:1,min:330,get abs(){return(this.day-1)*1440+this.min},get h(){return this.min/60}};
+const tstr=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
+const part=m=>{const h=m/60;return h<4.5?'夜ふけ':h<10?'朝':h<12?'昼前':h<14?'昼':h<17?'昼すぎ':h<19.5?'夕方':'夜'};
+
+// ───────── 品物と仕事 ─────────
+const PRICE={パン:4,魚:5,野菜:3,麦:3,薪:4,道具:9,酒:3,薬草:6,布:8,羊毛:5,雑貨:7};
+const FOOD=['パン','魚','野菜','おかゆ'];
+const JOBS={
+ farmer:{label:'野菜農家',place:'field1',make:'野菜',hrs:[7,16],verb:'畑の世話',feat:'{n}貫もあるかぼちゃを収穫した',n0:2,grief:'野菜の値段'},
+ grain:{label:'麦農家',place:'field2',make:'麦',hrs:[7,16],verb:'麦畑の仕事',feat:'一日で麦を{n}俵も刈り入れた',n0:4,grief:'麦の取り分'},
+ baker:{label:'パン屋',place:'bakery',make:'パン',hrs:[6,15],verb:'パン焼き',feat:'一度にパンを{n}個も焼き上げた',n0:12,needs:['麦','薪'],grief:'パンの焼き加減'},
+ smith:{label:'鍛冶屋',place:'smithy',make:'道具',hrs:[8,17],verb:'鍛冶仕事',feat:'一日で鍬を{n}本も打ち上げた',n0:3,needs:['薪'],grief:'道具の研ぎ賃'},
+ fisher:{label:'漁師',place:'pier',make:'魚',hrs:[6,14],verb:'釣り',feat:'{n}尺もある鯉を釣り上げた',n0:3,grief:'魚の鮮度'},
+ wood:{label:'きこり',place:'camp',make:'薪',hrs:[8,16],verb:'木こり仕事',feat:'{n}抱えもある大木をひとりで切り倒した',n0:2,needs:['道具'],grief:'薪の束の大きさ'},
+ tavern:{label:'酒場のおかみ',place:'tavern',make:'酒',hrs:[15,22.5],verb:'酒場の切り盛り',feat:'新しい酒を{n}樽も仕込んだ',n0:2,needs:['麦'],grief:'酒のツケ'},
+ herb:{label:'薬草師',place:'herb',make:'薬草',hrs:[8,16],verb:'薬草の手入れ',feat:'森で珍しい薬草を{n}株も見つけた',n0:3,grief:'薬草のにおい'},
+ merchant:{label:'行商人',place:'market',make:'雑貨',hrs:[9,16],verb:'店番',feat:'町で{n}コインももうけてきた',n0:20,grief:'雑貨の値段'},
+ weaver:{label:'機織り',place:'weaver',make:'布',hrs:[8,17],verb:'機織り',feat:'一晩で布を{n}反も織り上げた',n0:2,needs:['羊毛'],grief:'機織りの音'},
+ elder:{label:'長老',place:'shrine',make:'おかゆ',hrs:[7,11],verb:'お堂のおつとめ',grief:'昔のしきたり'},
+ shepherd:{label:'羊飼い',place:'pasture',make:'羊毛',hrs:[7,16],verb:'羊の番',feat:'羊から毛を{n}袋も刈り取った',n0:3,grief:'畑に入った羊'},
+};
+const CAUSES=['井戸の順番','道のゆずり合い','貸した鍬','祭りの段取り','きのうの言いぐさ','借りた金','犬の鳴き声','境の垣根'];
+const TOPICS=['天気','今年の作柄','川の水かさ','子どものころ','祭りの支度','町のうわさ','腰の痛み','ゆうべの夢','森のきのこ','羊の毛並み','新しい歌','井戸の水の味'];
+// 名前, 仕事, 一人称, 服, 髪, 肌, 性格(s社交 t短気 h正直 g話好き k思いやり), 家
+const VDATA=[
+ ['ハナ','farmer','あたし','#d9704a','#3b2a1d','#f2cfa6',{s:.7,t:.3,h:.8,g:.5,k:.8},'h_hana'],
+ ['ゴロウ','grain','おれ','#7a8f4a','#2b2118','#e0b88c',{s:.4,t:.75,h:.7,g:.2,k:.4},'h_goro'],
+ ['ミツ','baker','わたし','#e8c26a','#6b4226','#f4d6b0',{s:.8,t:.2,h:.7,g:.9,k:.7},'bakery'],
+ ['テツ','smith','おれ','#5b6470','#1e1e1e','#d9a877',{s:.3,t:.8,h:.9,g:.1,k:.5},'smithy'],
+ ['サヨ','fisher','あたし','#4a8fb0','#30251f','#e6bf95',{s:.6,t:.5,h:.35,g:.6,k:.5},'h_sayo'],
+ ['ゲン','wood','おれ','#8a5a33','#4a3020','#d9a877',{s:.3,t:.5,h:.8,g:.2,k:.6},'h_gen'],
+ ['オト','tavern','あたし','#a8475a','#7a2e1e','#f2cfa6',{s:.9,t:.45,h:.6,g:.9,k:.6},'tavern'],
+ ['リン','herb','わたし','#6fae8a','#cfc8b8','#f6dcc0',{s:.5,t:.1,h:.9,g:.3,k:.95},'herb'],
+ ['カイ','merchant','ぼく','#8a5fb0','#3a2a1a','#ecc59c',{s:.8,t:.3,h:.15,g:.7,k:.3},'h_kai'],
+ ['ユキ','weaver','わたし','#e6a3b8','#2a1f1a','#f6dcc0',{s:.5,t:.3,h:.8,g:.6,k:.6},'weaver'],
+ ['ソウ爺','elder','わし','#b9b3a0','#f0f0ea','#e6c7a2',{s:.6,t:.1,h:.9,g:.4,k:.85},'shrine'],
+ ['タロ','shepherd','ぼく','#c9b27a','#8a5a2b','#f2cfa6',{s:.5,t:.4,h:.6,g:.4,k:.5},'h_taro'],
+];
+const TRAITW={s:['もの静か','人づきあいがいい'],t:['おだやか','短気'],h:['口がうまい','正直者'],g:['口がかたい','話好き'],k:['そっけない','思いやりがある']};
+
+// ───────── 地図 ─────────
+// x,y=人が立つ場所  b=[中心x,中心y,幅,高さ] 建物
+const PL={
+ pl:{name:'広場',x:640,y:420},
+ shrine:{name:'お堂',x:640,y:150,b:[640,84,96,60],roof:'#8a4a3c'},
+ bakery:{name:'パン屋',x:470,y:284,b:[455,232,84,58],roof:'#c9683c'},
+ smithy:{name:'鍛冶場',x:800,y:386,b:[806,330,80,58],roof:'#6a6259'},
+ tavern:{name:'酒場',x:764,y:548,b:[770,614,104,60],roof:'#9a4634'},
+ weaver:{name:'機織り小屋',x:430,y:590,b:[392,634,78,56],roof:'#b0647a'},
+ herb:{name:'薬草園',x:598,y:694,b:[548,740,64,50],roof:'#6d8f5c'},
+ market:{name:'市場',x:574,y:468},
+ field1:{name:'野菜畑',x:215,y:350},
+ field2:{name:'麦畑',x:215,y:468},
+ pier:{name:'桟橋',x:934,y:712},
+ camp:{name:'森の伐採場',x:1150,y:245},
+ pasture:{name:'牧場',x:1112,y:598},
+ river:{name:'川べり',x:915,y:505},
+ h_hana:{name:'ハナの家',x:318,y:372,b:[318,336,56,44],roof:'#c77b4a'},
+ h_goro:{name:'ゴロウの家',x:318,y:545,b:[318,510,56,44],roof:'#a9703f'},
+ h_kai:{name:'カイの家',x:728,y:296,b:[728,260,56,44],roof:'#b9583e'},
+ h_sayo:{name:'サヨの家',x:888,y:664,b:[888,628,56,44],roof:'#7d8fa0'},
+ h_gen:{name:'ゲンの家',x:1190,y:380,b:[1190,345,56,44],roof:'#8a6b4a'},
+ h_taro:{name:'タロの家',x:1200,y:520,b:[1200,484,56,44],roof:'#b98b4f'},
+};
+const RN={n1:[640,300],n2:[640,205],w1:[500,420],w2:[360,420],w3:[225,420],e1:[800,425],e2:[900,430],br:[965,430],e3:[1040,432],e4:[1110,330],e5:[1100,545],s1:[640,545],s2:[640,668],s3:[830,702],a1:[470,315],b1:[800,528],c1:[430,545]};
+const EDGE=[['pl','n1'],['n1','n2'],['n2','shrine'],['pl','w1'],['w1','w2'],['w2','w3'],['pl','e1'],['e1','e2'],['e2','br'],['br','e3'],['e3','e4'],['e3','e5'],['pl','s1'],['s1','s2'],['s2','s3'],['a1','n1'],['a1','w1'],['e1','b1'],['b1','s1'],['c1','w1'],['c1','s1'],['s3','pier']];
+const NODE={};
+for(const k in RN)NODE[k]={x:RN[k][0],y:RN[k][1]};
+for(const k in PL)NODE[k]={x:PL[k].x,y:PL[k].y};
+{ // 道につながっていない場所を、いちばん近い道へつなぐ
+  const linked=new Set(EDGE.flat()),roads=[...Object.keys(RN),'pl'];
+  for(const k in PL)if(!linked.has(k)){let best=null,bd=1e9;for(const r of roads){const d=dist(NODE[k],NODE[r]);if(d<bd){bd=d;best=r}}EDGE.push([k,best,1])}
+}
+const IDS=Object.keys(NODE),NI={};IDS.forEach((k,i)=>NI[k]=i);
+const DM=[],NX=[];
+{ const N=IDS.length;
+  for(let i=0;i<N;i++){DM[i]=Array(N).fill(1e9);NX[i]=Array(N).fill(-1);DM[i][i]=0}
+  for(const[a,b]of EDGE){const i=NI[a],j=NI[b],d=dist(NODE[a],NODE[b]);DM[i][j]=DM[j][i]=d;NX[i][j]=j;NX[j][i]=i}
+  for(let k=0;k<N;k++)for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(DM[i][k]+DM[k][j]<DM[i][j]){DM[i][j]=DM[i][k]+DM[k][j];NX[i][j]=NX[i][k]}
+}
+function route(a,b){const r=[a];let i=NI[a];const j=NI[b];while(i!==j){i=NX[i][j];if(i<0)throw new Error('道がつながっていない: '+a+'→'+b);r.push(IDS[i])}return r}
+// 川の中心線（なめらかにした点列）
+const RIVP=[[1015,-30],[960,120],[1002,290],[965,430],[1004,585],[962,712],[985,850]];
+const RIV=[];
+for(let i=0;i<RIVP.length-1;i++){const p0=RIVP[Math.max(0,i-1)],p1=RIVP[i],p2=RIVP[i+1],p3=RIVP[Math.min(RIVP.length-1,i+2)];
+  for(let t=0;t<1;t+=.1){const t2=t*t,t3=t2*t;RIV.push([.5*(2*p1[0]+(p2[0]-p0[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(3*p1[0]-p0[0]-3*p2[0]+p3[0])*t3),.5*(2*p1[1]+(p2[1]-p0[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(3*p1[1]-p0[1]-3*p2[1]+p3[1])*t3)])}}
+RIV.push(RIVP[RIVP.length-1]);
+function riverX(y){for(let i=1;i<RIV.length;i++)if(RIV[i][1]>=y){const a=RIV[i-1],b=RIV[i];return a[0]+(b[0]-a[0])*(y-a[1])/((b[1]-a[1])||1)}return RIV[RIV.length-1][0]}
+
+// ───────── 村人 ─────────
+let dirty=true,live=false;
+const V=VDATA.map((d,i)=>{
+  const J=JOBS[d[1]];
+  const wake=Math.min(J.hrs[0]-.6,5.6+((i*7)%5)*.25)+(d[1]==='tavern'?1.6:0),bed=d[1]==='tavern'?23.3:21.4+((i*5)%4)*.3;
+  return{i,name:d[0],job:d[1],J,me:d[2],col:d[3],hair:d[4],skin:d[5],tr:d[6],home:d[7],
+    x:PL[d[7]].x,y:PL[d[7]].y,at:d[7],state:'stay',task:{kind:'sleep',place:d[7]},until:wake*60,hidden:true,path:[],pathIds:[],
+    hunger:20+(i*13)%25,energy:85,social:30,mood:8,coin:25,inv:{[J.make]:3},op:[],why:[],diary:[],rum:new Map(),
+    want:null,wantTries:0,sick:0,cups:0,drunk:false,buyFail:0,busyUntil:0,talk:null,talkUntil:0,prev:'stay',face:1,walkT:0,workT:0,
+    wake,bed,errand:10+(i*3)%5,spd:.9+((i*7)%5)*.05,dayNo:1,sumDay:0,stats:{made:0,sold:0,met:new Set(),fights:0}};
+});
+const byName=n=>V.find(v=>v.name===n);
+for(const a of V)for(const b of V){a.op[b.i]=a===b?0:ri(-12,22);a.why[b.i]=null}
+function setOp(an,bn,x,why,both){const a=byName(an),b=byName(bn);a.op[b.i]=x;a.why[b.i]={t:why,d:0};if(both){b.op[a.i]=x+ri(-8,8);b.why[a.i]={t:why,d:0}}}
+setOp('ミツ','オト',58,'子どものころからの友だち',1);
+setOp('ゴロウ','タロ',-34,'羊に麦畑を荒らされたことがある');setOp('タロ','ゴロウ',-22,'羊のことでいつも怒鳴られる');
+setOp('テツ','ユキ',48,'織った布をほめてくれた');setOp('テツ','カイ',-28,'商売のやり方が気に入らない');
+setOp('ハナ','リン',44,'母の病を治してくれた',1);setOp('ゲン','テツ',36,'斧をいつも研いでくれる',1);
+setOp('サヨ','カイ',30,'町の話を聞かせてくれる');
+for(const a of V)if(a.job!=='elder'){const e=byName('ソウ爺');a.op[e.i]=ri(22,40);a.why[e.i]={t:'村の長老として頼りにしている',d:0}}
+const opv=(a,b)=>a.op[b.i];
+function addOp(a,b,d,why){if(a===b)return;a.op[b.i]=clamp(a.op[b.i]+d,-100,100);if(why&&Math.abs(d)>=3)a.why[b.i]={t:why,d:T.day};dirty=true}
+const opWord=x=>x>=60?'大好き':x>=35?'好き':x>=12?'気が合う':x>-12?'ふつう':x>-35?'苦手':x>-60?'嫌い':'大嫌い';
+function note(v,text,tag){v.diary.push({d:T.day,m:Math.floor(T.min),text,tag:tag||''});dirty=true}
+const LOG=[];
+function chron(text,type){LOG.push({d:T.day,m:Math.floor(T.min),text,type});if(LOG.length>400)LOG.shift();dirty=true}
+// ───────── 行動 ─────────
+const FX=[];           // 地図に浮かぶ文字
+const pairCd={};       // 同じ二人が続けて話しこまないための間隔
+const FEUDS=[];        // 仲たがい中の二人
+const RUM=[];          // うわさの台帳（本当の話と、伝わった経路）
+const feudOf=(a,b)=>FEUDS.find(f=>(f.a===a&&f.b===b)||(f.a===b&&f.b===a));
+function spot(v,pid){const p=NODE[pid],wide=pid==='pl'||pid==='tavern';
+  const ang=((v.i*47+pid.charCodeAt(0)*13+pid.length*29)%360)*Math.PI/180,r=wide?27+(v.i*11)%18:7+(v.i*5)%9;
+  return{x:p.x+Math.cos(ang)*r,y:p.y+Math.sin(ang)*r*(pid==='tavern'?.45:.7)}}
+const jit=(v,id)=>({x:NODE[id].x+((v.i%5)-2)*2.6,y:NODE[id].y+((v.i%3)-1)*3});
+function go(v,place,kind,dur,extra){
+  v.task=Object.assign({kind,place,dur},extra);
+  if(v.at===place&&v.state!=='walk'){arrive(v);return}
+  const ids=route(v.at,place).slice(1);
+  v.pathIds=ids;v.path=ids.map((id,k)=>k===ids.length-1?spot(v,id):jit(v,id));
+  v.state='walk';v.hidden=false;
+}
+const isNight=v=>T.h>=v.bed||T.h<v.wake;
+function arrive(v){
+  const t=v.task;v.state='stay';v.at=t.place;v.until=T.abs+(t.dur||0);v.workT=0;v.hidden=false;
+  if(t.kind==='sleep'){
+    v.hidden=true;let w=(T.day-1)*1440+v.wake*60;if(T.min>=v.wake*60)w+=1440;v.until=w;
+    if((T.h>=18||T.h<4)&&v.sumDay!==v.dayNo){v.sumDay=v.dayNo;nightSummary(v)}
+  }else if(t.kind==='rest')v.hidden=true;
+  else if(t.kind==='gruel'){const e=V[10];v.hunger=Math.max(0,v.hunger-55);v.buyFail=0;
+    if(v!==e){note(v,pick(['食べるものが手に入らず、お堂でおかゆをいただいた。ありがたいが、少し情けない。','お堂でソウ爺のおかゆをごちそうになった。体があたたまった。']));addOp(v,e,4,'おかゆをふるまってくれた')}}
+  else if(t.kind==='nurse')nurse(v,t.target);
+  else if(t.kind==='tavern')drink(v,true);
+}
+function endTask(v){
+  const t=v.task;
+  if(t.kind==='sleep'){v.hidden=false;morning(v)}
+  else if(t.kind==='buy'){v.buyFail++;if(v.lastMiss!==T.day+t.seller.name){v.lastMiss=T.day+t.seller.name;note(v,`${t.item}を買いに${PL[t.place].name}まで行ったが、${t.seller.name}には会えなかった。`)}}
+  decide(v);
+}
+function morning(v){
+  v.dayNo=T.day;v.stats={made:0,sold:0,met:new Set(),fights:0};v.cups=0;v.drunk=false;v.buyFail=0;v.wantTries=0;v.featDone=false;v.sickToday=false;
+  for(const o of V)if(o!==v)v.op[o.i]*=.988;
+  if(v.sick){v.sick=0;note(v,'熱が下がった。体が軽い。')}
+  else if(T.day>=2&&chance(.045)){v.sick=1;v.nursed=false;v.sickToday=true;v.mood-=10;note(v,'朝から熱っぽくて体が重い。きょうは家で寝ていることにする。');chron(`${v.name}が熱を出して寝込んだ。`,'sick')}
+  // きょう欲しいもの
+  v.want=null;
+  const need=(v.J.needs||[]).filter(x=>!(v.inv[x]>0));
+  if(need.length&&chance(.6))v.want=pick(need);
+  else if(chance(.3+Math.min(.45,v.coin/90)))v.want=pick(['布','雑貨','薬草','道具','薪','魚','パン','野菜'].filter(x=>x!==v.J.make));
+}
+function findSeller(v,item){
+  let best=null,bs=-1e9;
+  for(const s of V){if(s===v||s.sick||s.task.kind==='sleep')continue;const m=s.J.make;
+    if(m==='おかゆ'||!(s.inv[m]>1))continue;if(item?m!==item:!FOOD.includes(m))continue;
+    const sc=opv(v,s)+(s.task.kind==='work'?30:0)-(feudOf(v,s)?90:0)+rnd(25);if(sc>bs){bs=sc;best=s}}
+  return best;
+}
+// 歩いている途中（立ち話で止まっている間も含む）の相手は、道の途中ではなく行き先で待つ
+const goBuy=(v,s,item)=>go(v,PL[s.at]&&(s.state==='stay'||(s.state==='talk'&&s.prev==='stay'))?s.at:s.task.place,'buy',26,{item:item||s.J.make,seller:s});
+function decide(v){
+  const h=T.h,J=v.J;
+  if(isNight(v))return go(v,v.home,'sleep',0);
+  if(v.sick)return go(v,v.home,'rest',150);
+  if(v.hunger>52){
+    const f=FOOD.find(x=>v.inv[x]>0);
+    if(f){v.inv[f]--;v.hunger=Math.max(0,v.hunger-58);return go(v,v.at,'eat',14)}
+    if(v.buyFail<2){const s=findSeller(v,null);if(s)return goBuy(v,s)}
+    return go(v,'shrine','gruel',20);
+  }
+  if((v.job==='herb'||(v.job==='elder'&&V[7].sick))&&h>7&&h<20){
+    const p=V.find(x=>x.sick&&!x.nursed&&x!==v&&opv(v,x)>-40&&x.task.kind==='rest'&&x.state==='stay');
+    if(p)return go(v,p.home,'nurse',30,{target:p});
+  }
+  if(v.want&&h>=v.errand&&h<19.5&&v.wantTries<2){v.wantTries++;const s=findSeller(v,v.want);if(s)return goBuy(v,s,v.want)}
+  if(h>=J.hrs[0]&&h<J.hrs[1])return go(v,J.place,'work',ri(50,100));
+  // 余暇
+  const k=V[6],opts=[['pl',1.2+v.tr.s],['river',.5],[v.home,1.1-v.tr.s+(v.energy<30?1:0)],['shrine',.3]];
+  if(v!==k&&h>=16&&h<22.2&&k.task.kind==='work'&&!k.sick)opts.push(['tavern',1+v.tr.s*2.2+(v.mood<-15?.8:0)]);
+  const fr=V.filter(x=>x!==v&&opv(v,x)>28&&!x.hidden&&x.state==='stay');
+  if(fr.length)opts.push(['@',v.tr.s*1.3]);
+  let tot=0;for(const o of opts)tot+=o[1];let r=rnd(tot),c=opts[0][0];
+  for(const o of opts){r-=o[1];if(r<=0){c=o[0];break}}
+  if(c==='@'){const f=pick(fr);return go(v,f.at,'visit',ri(25,45),{target:f})}
+  if(c==='tavern')return go(v,'tavern','tavern',ri(50,90));
+  go(v,c,'idle',ri(25,60));
+}
+function produce(v){
+  const m=v.J.make;v.inv[m]=Math.min(m==='おかゆ'?3:8,(v.inv[m]||0)+1);v.stats.made++;
+  if(v.J.feat&&!v.featDone&&chance(.04)){v.featDone=true;v.mood+=12;
+    const rid=newRumor('feat',{a:v.i,n:v.J.n0},[v],witnesses(v,v));
+    note(v,`きょうは会心の出来だった。${RUM[rid].truth.text.replace(v.name+'が','')}。だれかに話したくてたまらない。`);
+    chron(RUM[rid].truth.text+'。','feat');fx(v.x,v.y-30,'会心の出来！','#c9a544')}
+}
+function drink(v,first){
+  const k=V[6];if(k.task.kind!=='work'||k.state==='walk'||dist(v,k)>90||v.coin<3||!(k.inv.酒>0))return;
+  v.coin-=3;k.coin+=3;k.inv.酒--;k.stats.sold++;v.cups++;v.mood+=6;v.social=Math.max(0,v.social-10);
+  if(first)note(v,pick(['仕事のあと、酒場で一杯やった。','酒場に寄った。オトの酒はやはりうまい。','酒場で一杯。にぎやかな声を聞いていると落ち着く。']));
+  if(v.cups===3&&!v.drunk){v.drunk=true;
+    newRumor('drunk',{a:v.i,n:v.cups},[],witnesses(v,v));
+    note(v,'つい飲みすぎた。足もとがふわふわする。みんなに見られていた気がする。');
+    chron(`${v.name}が酒場で飲みすぎて、すっかり酔っぱらった。`,'drunk');fx(v.x,v.y-30,'ういっ','#a8475a')}
+}
+function updateV(v,dt){
+  const asleep=v.hidden;
+  v.hunger=Math.min(100,v.hunger+dt*(asleep?.03:.085));
+  v.energy=clamp(v.energy+dt*(asleep?.21:-.055),0,100);
+  if(!asleep)v.social=Math.min(100,v.social+dt*.06);
+  v.mood-=v.mood*dt*.002;
+  if(v.state==='talk'){if(T.abs>=v.talkUntil){v.state=v.prev;v.talk=null}return}
+  if(v.state==='walk'){
+    let left=15*v.spd*dt;v.walkT+=dt;
+    while(left>0&&v.path.length){const p=v.path[0],dx=p.x-v.x,dy=p.y-v.y,d=Math.hypot(dx,dy);
+      if(Math.abs(dx)>.3)v.face=dx>0?1:-1;
+      if(d<=left){v.x=p.x;v.y=p.y;left-=d;v.path.shift();v.at=v.pathIds.shift()}else{v.x+=dx/d*left;v.y+=dy/d*left;left=0}}
+    if(!v.path.length)arrive(v);
+    return;
+  }
+  const k=v.task.kind;
+  if(k==='work'){v.workT+=dt;if(v.workT>=44){v.workT=0;produce(v)}}
+  else if(k==='tavern'){v.workT+=dt;if(v.workT>=32){v.workT=0;if(chance(.5+v.tr.s*.2))drink(v)}}
+  if(T.abs>=v.until)endTask(v);
+}
+const freeV=v=>(v.state==='walk'||v.state==='stay')&&!v.hidden;
+const witnesses=(a,b)=>V.filter(v=>v!==a&&v!==b&&!v.hidden&&Math.min(dist(v,a),dist(v,b))<115);
+function checkEncounters(){
+  for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++){
+    const a=V[i],b=V[j];if(!freeV(a)||!freeV(b)||dist(a,b)>40)continue;
+    if(a.task.kind==='buy'&&a.task.seller===b&&a.state==='stay'){trade(a,b,a.task.item);continue}
+    if(b.task.kind==='buy'&&b.task.seller===a&&b.state==='stay'){trade(b,a,b.task.item);continue}
+    const key=i*12+j;if(T.abs<(pairCd[key]||0)||T.abs<a.busyUntil||T.abs<b.busyUntil)continue;
+    if(!chance(.3+(a.tr.s+b.tr.s)*.3)){pairCd[key]=T.abs+25;continue}
+    pairCd[key]=T.abs+ri(140,220);meet(a,b);
+  }
+}
+function fx(x,y,text,color){if(live)FX.push({x,y,text,color,t0:performance.now()})}
+function startTalk(a,b,dur,ia,ib,label,color){
+  for(const[v,o,ic]of[[a,b,ia],[b,a,ib]]){if(v.state!=='talk')v.prev=v.state;v.state='talk';v.talkUntil=T.abs+dur;v.busyUntil=T.abs+dur+12;v.talk={ch:ic,color};v.face=o.x>=v.x?1:-1}
+  if(label)fx((a.x+b.x)/2,Math.min(a.y,b.y)-34,label,color);
+}
+let encT=0;
+function step(dt){
+  T.min+=dt;if(T.min>=1440){T.min-=1440;T.day++}
+  for(const v of V)updateV(v,dt);
+  encT+=dt;if(encT>=2){encT=0;checkEncounters()}
+}
+// ───────── うわさ ─────────
+// 聞いた人の気持ちへの効き方（正=良い話）
+const VAL={fight:-1,gouge:-1,refuse:-.8,drunk:-.4,feat:.6,kind:1,makeup:.5,gift:0};
+function rtext(r){
+  const A=V[r.a].name,B=r.b!=null?V[r.b].name:'',s=r.sev,it=r.item;
+  switch(r.kind){
+   case'fight':return`${A}と${B}が${r.cause}のことで${['言い合いになった','大げんかをした','取っ組み合いのけんかをした','殴り合いになって、けが人まで出た'][s]}。${s<2?'先に怒鳴った':'先に手を出した'}のは${V[r.blame].name}だ`;
+   case'feat':return`${A}が${V[r.a].J.feat.replace('{n}',r.n)}`+(s>=2?'。村はじまって以来のことだ':'');
+   case'gouge':return[`${A}が${B}に${it}を${r.n}コインで売りつけた`,`${A}が${B}に${it}を${r.n}コインで売りつけた。ふつうの倍ではきかない`,`${A}は${B}をだまして${r.n}コインも巻き上げた`,`${A}は村じゅうの人をだまして金を巻き上げている`][s];
+   case'gift':return[`${A}が${B}に${it}を贈った`,`${A}が${B}に${it}を贈った。${A}は${B}に気があるらしい`,`${A}と${B}は恋仲らしい。こっそり贈り物をしていた`,`${A}と${B}は近く祝言をあげるらしい`][s];
+   case'drunk':return[`${A}が酒場で${r.n}杯も飲んだ`,`${A}が酒場で${r.n}杯も飲んで、大声で歌い出した`,`${A}が酒場で${r.n}杯も飲んで、井戸に落ちかけた`,`${A}が酔っぱらって井戸に落ち、みんなで引き上げた`][s];
+   case'refuse':return[`${A}が${B}に${it}を売るのを断った`,`${A}が買いに来た${B}を追い返した`,`${A}が${B}に「二度と来るな」と水をかけた`,`${A}は${B}を村から追い出そうとしている`][s];
+   case'kind':return r.sub==='nurse'?[`${A}が寝込んだ${B}を看病した`,`${A}が${B}を夜通し看病した`,`${A}が三日三晩つきっきりで${B}を看病した`,`${A}の薬で、${B}は死の淵からよみがえった`][s]
+     :[`${A}がお金のない${B}に${it}を分けてやった`,`${A}が${B}に${it}をどっさり持たせてやった`,`${A}は困っている人みんなに${it}を配っている`,`${A}は困っている人みんなに${it}を配っている。まるで仏さまだ`][s];
+   case'makeup':return[`${A}と${B}が仲直りした`,`${A}が${B}に頭を下げて、仲直りした`,`${A}と${B}が泣いて抱き合い、仲直りした`,`${A}と${B}は義兄弟の杯を交わした`][s];
+  }
+}
+function newRumor(kind,f,holders,wit){
+  const rid=RUM.length,base=Object.assign({rid,kind,gen:0,sev:0,b:null},f);base.text=rtext(base);
+  RUM.push({rid,kind,a:base.a,b:base.b,day:T.day,min:Math.floor(T.min),truth:base,tells:[],know:new Set()});
+  const give=(v,src)=>{v.rum.set(rid,Object.assign({},base,{from:-1,src,d:T.day,m:Math.floor(T.min),told:new Set()}));RUM[rid].know.add(v.i)};
+  holders.forEach(v=>give(v,'self'));wit.forEach(v=>give(v,'saw'));
+  return rid;
+}
+// 伝えるたびに話が変わる：話好き・口のうまい人ほど盛り、好き嫌いで向きが決まる
+function mutate(r,t){
+  const n=Object.assign({},r,{gen:r.gen+1,told:new Set(),changed:false});
+  const feel=x=>x===t.i?100:t.op[x],val=VAL[r.kind];
+  if(chance(.2+t.tr.g*.4+(1-t.tr.h)*.22)){
+    let dir=1;const f=feel(r.kind==='fight'?r.blame:r.a);
+    if((val<0&&f>35)||(val>0&&f<-35))dir=chance(.75)?-1:1;
+    if(dir>0&&n.sev<3){n.sev++;n.changed=true}else if(dir<0&&n.sev>0){n.sev--;n.changed=true}
+    if(n.n){n.n=dir>0?Math.ceil(n.n*1.4+1):Math.max(1,Math.floor(n.n*.7));n.changed=true}
+  }
+  if(r.kind==='fight'){
+    const fa=feel(r.a),fb=feel(r.b),want=fa-fb>25?r.b:fb-fa>25?r.a:r.blame;
+    if(want!==r.blame&&chance(.65)){n.blame=want;n.changed=true}
+    if(chance(.04+t.tr.g*.1)){n.cause=pick(CAUSES);n.changed=true}
+  }
+  n.text=rtext(n);return n;
+}
+function pickRumor(a,b){
+  let best=null,bs=-1;
+  for(const r of a.rum.values()){const R0=RUM[r.rid];
+    if(r.told.has(b.i)||T.day-R0.day>3)continue;
+    const subj=b.i===r.a||b.i===r.b;
+    if(subj?!(r.src==='heard'&&VAL[r.kind]<0&&chance(.35)):b.rum.has(r.rid))continue;
+    if(a.i===r.a&&VAL[r.kind]<0&&r.kind!=='fight')continue;
+    const sc=R0.day*1440+R0.min+rnd(400);if(sc>bs){bs=sc;best=r}}
+  return best;
+}
+function tell(a,b,r){
+  const nv=mutate(r,a),R0=RUM[r.rid],val=VAL[r.kind];
+  Object.assign(nv,{from:a.i,src:'heard',d:T.day,m:Math.floor(T.min)});r.told.add(b.i);
+  R0.tells.push({from:a.i,to:b.i,text:nv.text,d:T.day,m:nv.m,changed:nv.changed});
+  addOp(a,b,2);addOp(b,a,2);
+  startTalk(a,b,ri(14,22),'…',nv.sev>=2?'！':'？','うわさ話','#8a5fb0');
+  chron(`${a.name}が${b.name}に話した。「${nv.text}」`,'rumor');
+  if(b.i===r.a||b.i===r.b){ // 本人の耳に入った
+    const mine=b.rum.get(r.rid)||R0.truth,big=nv.sev>mine.sev||(r.kind==='fight'&&nv.blame===b.i&&mine.blame!==b.i);
+    b.mood-=big?12:4;
+    note(b,`${a.name}から、${b.me}のうわさを聞かされた。「${nv.text}」${big?'……話がずいぶん大きくなっている。いったいだれが言いふらしたのか。':'。もう村じゅうに知れているらしい。'}`);
+    if(big&&r.kind==='fight'){const o=V[b.i===r.a?r.b:r.a];addOp(b,o,-6,'うわさを言いふらされた気がする')}
+    note(a,`${b.name}に、本人のうわさを話してしまった。${big?'顔色が変わった。':''}`);
+    return;
+  }
+  b.rum.set(r.rid,nv);R0.know.add(b.i);
+  const target=V[r.kind==='fight'?nv.blame:r.a],trust=clamp(.55+opv(b,a)/160,.1,1.1);
+  let react;
+  if(val<0&&opv(b,target)>45&&chance(.55))react=`${target.name}にかぎって、そんなはずはない。話半分に聞いておく。`;
+  else if(r.kind==='feat'&&nv.n>V[r.a].J.n0*3&&b.tr.h>.6)react='いくらなんでも話が大きすぎる。';
+  else{
+    const d=val*(5+3.5*nv.sev)*trust;
+    if(target!==b)addOp(b,target,d,`「${nv.text}」と${a.name}から聞いた`);
+    if(r.kind==='makeup')addOp(b,V[r.b],d);
+    react=r.kind==='gift'?pick(['ほんとうだろうか。気になる。','なるほど、そういうことか。']):val<0?(opv(b,target)<-15?`やっぱり${target.name}はそういう人だ。`:pick([`${target.name}を見る目が少し変わった。`,'ほんとうなら困ったものだ。'])):pick([`${target.name}を見直した。`,'たいしたものだ。','いい話を聞いた。']);
+  }
+  note(b,`${a.name}から聞いた。「${nv.text}」。${react}`);
+  note(a,`${b.name}に${r.src==='self'?'きょうのことを話した':r.src==='saw'?'見たことを話してやった':'聞いた話を教えてやった'}。「${nv.text}」`);
+}
+// ───────── 出会い ─────────
+function meet(a,b){
+  if(chance(.5))[a,b]=[b,a];
+  a.stats.met.add(b.i);b.stats.met.add(a.i);a.social=Math.max(0,a.social-30);b.social=Math.max(0,b.social-30);
+  const f=feudOf(a,b);if(f)return feudMeet(a,b,f);
+  for(const[e,x]of[[a,b],[b,a]])if(e.job==='elder'){const q=FEUDS.find(q=>(q.a===x||q.b===x)&&!q.told.has(x.i)&&T.abs-q.since>240);if(q)return counsel(e,x,q)}
+  for(const[x,y]of[[a,b],[b,a]]){
+    if(x.want&&y.J.make===x.want&&y.inv[x.want]>1)return trade(x,y,x.want);
+    if(x.hunger>52&&!FOOD.some(k=>x.inv[k]>0)&&FOOD.includes(y.J.make)&&y.job!=='elder'&&y.inv[y.J.make]>1)return trade(x,y,y.J.make);
+  }
+  const bad=Math.max(0,-(opv(a,b)+opv(b,a))/2);
+  let pf=.012+bad/100*.45+(a.tr.t+b.tr.t)*.03+(a.hunger>75?.05:0)+(b.hunger>75?.05:0)+(a.drunk?.08:0)+(b.drunk?.08:0)+(a.mood<-25?.04:0);
+  if(a.job==='elder'||b.job==='elder')pf*=.2;
+  if(chance(pf))return fight(a,b);
+  if(opv(a,b)>42&&chance(.08+a.tr.k*.2))return gift(a,b);
+  if(chance(.25+a.tr.g*.6)){const r=pickRumor(a,b);if(r)return tell(a,b,r)}
+  if(chance(.2+b.tr.g*.5)){const r=pickRumor(b,a);if(r)return tell(b,a,r)}
+  chat(a,b);
+}
+function chat(a,b){
+  const topic=pick(TOPICS),sour=chance(.14);
+  for(const[x,y]of[[a,b],[b,a]]){
+    const d=sour?-ri(3,7):ri(1,4)+(Math.abs(x.tr.s-y.tr.s)<.25?2:0);addOp(x,y,d,sour?`${topic}の話でかみ合わなかった`:null);
+    const o=opv(x,y);
+    note(x,`${PL[x.at]?PL[x.at].name+'で':'道で'}${y.name}と${topic}の話をした。`+(sour?pick(['どうも話がかみ合わない。','言い方が少し気にさわった。']):o>35?pick(['話していると気が晴れる。','やはり気の合う相手だ。']):o<-15?'あまり長くは話したくなかった。':pick(['','','悪くない時間だった。'])));
+  }
+  startTalk(a,b,ri(12,26),sour?'…':'♪',sour?'…':'♪','','');
+}
+const SEVW=['言い合いになった','大げんかになった','取っ組み合いになった'];
+function fight(a,b){
+  const old=feudOf(a,b);if(old)FEUDS.splice(FEUDS.indexOf(old),1);
+  const heard=[...a.rum.values()].find(r=>r.src==='heard'&&VAL[r.kind]<0&&(r.kind==='fight'?r.blame:r.a)===b.i&&r.b!==a.i);
+  const cause=heard&&chance(.6)?'耳にしたうわさ':chance(.55)?b.J.grief:pick(CAUSES);
+  let sev=chance(.2+(a.tr.t+b.tr.t)*.2+(a.drunk||b.drunk?.2:0))?(chance(.3)?2:1):0;if(old)sev=Math.min(2,Math.max(sev,old.sev+1));
+  addOp(a,b,-(12+sev*8+ri(0,6)),`${cause}のことでけんかした`);addOp(b,a,-(15+sev*8+ri(0,6)),`${cause}のことで怒鳴られた`);
+  a.mood-=18;b.mood-=22;a.stats.fights++;b.stats.fights++;
+  FEUDS.push({a,b,since:T.abs,cause,sev,told:new Set()});
+  const wit=witnesses(a,b),where=PL[a.at]?PL[a.at].name:'道ばた';
+  newRumor('fight',{a:a.i,b:b.i,sev,cause,blame:a.i},[a,b],wit);
+  note(a,`${b.name}と${cause}のことで${SEVW[sev]}。`+(heard&&cause==='耳にしたうわさ'?`「${heard.text}」と聞いていたから、顔を見たら黙っていられなかった。`:pick(['言いすぎたかもしれないが、向こうだって悪い。','前から気になっていたことを、とうとう言ってしまった。','かっとなると止まらないのは悪いくせだ。'])));
+  note(b,`${a.name}に${cause}のことでいきなり食ってかかられ、${SEVW[sev]}。`+pick(['あんな言い方はない。当分顔も見たくない。','こちらにも言い分がある。','腹が立って、しばらく手が震えた。']));
+  for(const w of wit){addOp(w,a,-(3+sev*2),`${b.name}に食ってかかるのを見た`);note(w,`${where}で${a.name}と${b.name}が${SEVW[sev].replace('になった','になる')}のを見てしまった。先に声を荒らげたのは${a.name}のほうだった。`)}
+  chron(`${where}で、${a.name}と${b.name}が${cause}のことで${SEVW[sev]}。`,'fight');
+  startTalk(a,b,ri(12,18)+sev*4,'！','！','けんか！','#c2402a');
+}
+function feudMeet(a,b,f){
+  const hrs=(T.abs-f.since)/60,elderNear=dist(V[10],a)<150&&!V[10].hidden;
+  if(hrs>=5&&chance(.2+(a.tr.k+b.tr.k)*.2-f.sev*.06+f.told.size*.22+(elderNear?.2:0)))return makeup(a,b,f);
+  if(chance(.14+(a.tr.t+b.tr.t)*.1))return fight(a,b);
+  if(f.cold!==T.day){f.cold=T.day;note(a,`${b.name}とすれ違ったが、口をきかなかった。`+(a.tr.k>.6?'ほんとうは、少し気まずい。':''));note(b,`${a.name}と顔を合わせたが、目をそらした。`)}
+  startTalk(a,b,4,'…','…','','');
+}
+function counsel(e,x,f){
+  const o=f.a===x?f.b:f.a;f.told.add(x.i);addOp(x,e,3,'仲たがいのことで話を聞いてくれた');
+  note(x,`ソウ爺に「${o.name}とのこと、いつまでも意地を張るでない」と諭された。`+(x.tr.t>.6?'わかってはいるが、こちらから頭を下げるのはしゃくだ。':'たしかに、このままではいけないと思う。'));
+  note(e,`${x.name}に、${o.name}との仲たがいのことで話をした。若い者は意地っぱりでいかん。`);
+  chron(`ソウ爺が${x.name}に、${o.name}との仲直りをすすめた。`,'makeup');
+  startTalk(e,x,ri(16,24),'…','…','諭す','#8a715a');
+}
+function makeup(a,b,f){
+  FEUDS.splice(FEUDS.indexOf(f),1);
+  const[x,y]=(a.tr.k-a.tr.t)>=(b.tr.k-b.tr.t)?[a,b]:[b,a],m=x.J.make;   // x が先に謝る
+  const g=m!=='おかゆ'&&x.inv[m]>0?m:null;if(g){x.inv[g]--;y.inv[g]=(y.inv[g]||0)+1}
+  addOp(x,y,17+f.sev*4,'仲直りした');addOp(y,x,21+f.sev*4,'先に謝ってくれた');x.mood+=15;y.mood+=18;
+  newRumor('makeup',{a:x.i,b:y.i},[x,y],witnesses(x,y));
+  note(x,`思いきって${y.name}に謝った。${g?`おわびに${g}を持っていった。`:''}${f.cause}のことは、もういい。胸のつかえがとれた。`);
+  note(y,`${x.name}が${f.cause}のことを謝ってきた。${g?`${g}まで持ってきてくれた。`:''}こちらも言いすぎたと伝えた。これで元どおりだ。`);
+  chron(`${x.name}が${y.name}に謝り、二人は仲直りした。`,'makeup');
+  startTalk(a,b,ri(16,24),'♪','♪','仲直り','#5c9a4a');
+}
+function gift(a,b){
+  const m=a.J.make,item=m!=='おかゆ'&&a.inv[m]>1?m:'野の花';
+  if(item!=='野の花'){a.inv[m]--;b.inv[m]=(b.inv[m]||0)+1}
+  addOp(b,a,9+ri(0,5),`${item}を贈ってくれた`);addOp(a,b,3);b.mood+=10;
+  const wit=witnesses(a,b);newRumor('gift',{a:a.i,b:b.i,item},[a,b],wit);
+  note(a,`${b.name}に${item}を贈った。${pick(['喜んでくれたようでうれしい。','いつも世話になっているから。','あの顔が見たかった。'])}`);
+  note(b,`${a.name}が${item}をくれた。${pick(['思いがけなくて、うれしかった。','気にかけてくれているのがありがたい。','何かお返しをしなくては。'])}`);
+  for(const w of wit)note(w,`${a.name}が${b.name}に${item}を渡しているのを見かけた。`);
+  chron(`${a.name}が${b.name}に${item}を贈った。`,'gift');
+  startTalk(a,b,ri(10,16),'♥','！','贈り物','#d9748f');
+}
+function nurse(h,p){
+  p.sick=0;p.nursed=true;p.hunger=Math.min(p.hunger,35);addOp(p,h,22,'寝込んだときに看病してくれた');addOp(h,p,5);p.mood+=14;
+  newRumor('kind',{a:h.i,b:p.i,sub:'nurse'},[h,p],[]);
+  note(h,`${p.name}が寝込んでいると聞いて、家まで行って${h.job==='herb'?'薬草を煎じてやった':'おかゆを炊いてやった'}。顔色がよくなってほっとした。`);
+  note(p,`${h.name}がわざわざ家まで来て看病してくれた。おかげで熱が下がった。この恩は忘れない。`);
+  chron(`${h.name}が寝込んだ${p.name}を看病した。`,'kind');fx(h.x,h.y-30,'看病','#5c9a4a');
+}
+function trade(b,s,item){
+  if(b.task.kind==='buy'){b.task.kind='done';b.until=T.abs}   // 会えたので「会えなかった」扱いにしない
+  pairCd[Math.min(b.i,s.i)*12+Math.max(b.i,s.i)]=T.abs+120;
+  b.stats.met.add(s.i);s.stats.met.add(b.i);
+  const f=feudOf(b,s),so=opv(s,b);
+  if(!(s.inv[item]>0)){b.buyFail++;note(b,`${s.name}のところへ${item}を買いに行ったが、売り切れだった。`);return startTalk(b,s,5,'？','…','','')}
+  if(f||(so<-38&&chance(.55))){
+    addOp(b,s,-12,`${item}を売ってくれなかった`);addOp(s,b,-3);b.buyFail++;b.mood-=8;
+    newRumor('refuse',{a:s.i,b:b.i,item},[b],witnesses(b,s));
+    note(b,`${s.name}に${item}を売ってくれと頼んだが、断られた。${f?'まだ根に持っているらしい。':'何か気にさわることをしただろうか。'}`);
+    note(s,`${b.name}が${item}を買いに来たが、売らなかった。${f?'けんかの相手に売る気にはなれない。':'あの人にはどうも売る気がしない。'}`);
+    chron(`${s.name}が${b.name}に${item}を売るのを断った。`,'fight');
+    return startTalk(b,s,8,'？','！','お断り','#c2402a');
+  }
+  let price=PRICE[item],kind='plain';
+  if(so>=40&&chance(.6)){price=Math.max(1,Math.round(price*.6));kind='deal'}
+  else if(so<30&&chance((1-s.tr.h)*.55)){price=Math.round(price*1.9);kind='gouge'}
+  if(b.coin<price){
+    const my=b.J.make;
+    if(my!=='おかゆ'&&my!==item&&b.inv[my]>0){b.inv[my]--;s.inv[my]=(s.inv[my]||0)+1;kind='barter';price=0}
+    else if(s.tr.k>.55||so>25){kind='share';price=0}
+    else{b.buyFail++;note(b,`${s.name}の${item}がほしかったが、お金が足りなかった。`);return startTalk(b,s,5,'…','…','','')}
+  }
+  s.inv[item]--;b.inv[item]=(b.inv[item]||0)+1;b.coin-=price;s.coin+=price;s.stats.sold++;b.buyFail=0;
+  if(b.want===item){b.want=null;b.mood+=5}
+  let lab='取引',col='#b08a2e';
+  if(kind==='plain'){addOp(b,s,2);addOp(s,b,2);note(b,`${s.name}から${item}を${price}コインで買った。`)}
+  else if(kind==='deal'){addOp(b,s,7,`${item}をおまけしてくれた`);addOp(s,b,2);lab='おまけ';
+    note(b,`${s.name}が${item}を${price}コインにまけてくれた。ありがたい。`);note(s,`${b.name}が来たので、${item}を安くしておいた。`)}
+  else if(kind==='barter'){addOp(b,s,3);addOp(s,b,3);lab='物々交換';
+    note(b,`お金がなかったので、${s.name}に${b.J.make}と${item}を取りかえてもらった。`);note(s,`${b.name}と、${item}と${b.J.make}を取りかえた。`)}
+  else if(kind==='share'){addOp(b,s,14,`お金がないのに${item}を分けてくれた`);addOp(s,b,2);lab='おすそ分け';col='#5c9a4a';
+    newRumor('kind',{a:s.i,b:b.i,item,sub:'share'},[b],witnesses(b,s));
+    note(b,`お金がなくて困っていたら、${s.name}が${item}をただで分けてくれた。この恩は忘れない。`);note(s,`${b.name}がお金に困っていたので、${item}を分けてやった。困ったときはお互いさまだ。`);
+    chron(`${s.name}がお金のない${b.name}に${item}を分けてやった。`,'kind')}
+  else{ // ふっかけた
+    if(chance(.35+b.tr.h*.3)){addOp(b,s,-14,`${item}を高く売りつけられた`);b.mood-=8;lab='高い！';col='#c2402a';
+      newRumor('gouge',{a:s.i,b:b.i,item,n:price},[b],witnesses(b,s));
+      note(b,`${s.name}に${item}を${price}コインも払わされた。あとで考えると、どう見ても高すぎる。`);
+      note(s,`${b.name}に${item}を${price}コインで売った。少し高くしすぎたか、いやな顔をされた。`);
+      chron(`${s.name}が${b.name}に${item}を${price}コインで売りつけた。`,'trade')}
+    else{note(b,`${s.name}から${item}を${price}コインで買った。`);note(s,`${b.name}に${item}を${price}コインで売った。少々ふっかけたが、気づかれなかったようだ。`)}
+  }
+  startTalk(b,s,ri(8,14),'…','…',lab,col);
+}
+function nightSummary(v){
+  const s=v.stats,L=[];
+  if(v.sickToday)L.push('きょうは一日じゅう寝ていた。');
+  else if(s.made)L.push(v.job==='elder'?'きょうもお堂のおつとめをすませた。':`きょうは${v.J.verb}をして、${v.J.make}を${s.made}つこしらえた。`);
+  if(s.sold)L.push(`${s.sold}人のお客があった。`);
+  const met=[...s.met].map(i=>V[i].name);
+  L.push(met.length?`${met.slice(0,3).join('、')}${met.length>3?'たち':''}と顔を合わせた。`:'だれとも話さない一日だった。少しさびしい。');
+  const f=FEUDS.find(f=>f.a===v||f.b===v);
+  if(f)L.push(`${(f.a===v?f.b:f.a).name}とは、まだ口をきいていない。${v.tr.k-v.tr.t>.1?'こちらから謝るべきだろうか。':'向こうが謝るまで許す気はない。'}`);
+  if(v.hunger>80)L.push('それにしても腹が減った。');
+  L.push(v.mood>18?'いい一日だった。':v.mood<-18?'どうにも気が晴れない。':pick(['あしたも晴れるといい。','早く寝よう。','あしたもがんばろう。','夜風が気持ちいい。']));
+  note(v,L.join(''),'sum');
+}
+// ───────── 絵：動かない部分 ─────────
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const bg=document.createElement('canvas'),lc=document.createElement('canvas');lc.width=W;lc.height=H;const lx=lc.getContext('2d');
+function shade(hex,f){const n=parseInt(hex.slice(1),16),c=x=>clamp(Math.round(x*f),0,255);return`rgb(${c(n>>16)},${c(n>>8&255)},${c(n&255)})`}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+const circ=(g,x,y,r)=>{g.beginPath();g.arc(x,y,r,0,6.2832);g.fill()};
+const ell=(g,x,y,a,b)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,6.2832);g.fill()};
+const line=(g,x1,y1,x2,y2)=>{g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+const AREAS=[[75,205,205,125],[75,488,205,130],[1075,585,180,175],[578,708,84,66],[520,474,96,44]]; // 畑・麦畑・牧場・薬草園・市場
+const LAMPS=[[604,386],[676,386],[604,454],[676,454],[936,414],[994,446],[616,152],[664,152],[764,548],[590,480]];
+function segD(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(p.x-a.x-dx*t,p.y-a.y-dy*t)}
+function clearOf(x,y,m){
+  if(Math.abs(x-riverX(y))<42||Math.hypot(x-640,y-420)<78)return false;
+  const p={x,y};
+  for(const[a,b]of EDGE)if(segD(p,NODE[a],NODE[b])<m)return false;
+  for(const k in PL){const q=PL[k];if(dist(p,q)<44)return false;if(q.b&&Math.abs(x-q.b[0])<q.b[2]/2+18&&Math.abs(y-q.b[1])<q.b[3]/2+20)return false}
+  for(const[ax,ay,aw,ah]of AREAS)if(x>ax-14&&x<ax+aw+14&&y>ay-14&&y<ay+ah+14)return false;
+  return true;
+}
+const TREES=[];
+{ const B=mulberry(4242);
+  for(let i=0;i<2600&&TREES.length<190;i++){
+    const east=B()<.55,x=east?1030+B()*250:B()*1000,y=B()*H,edge=x<70||y<60||y>H-60;
+    if(clearOf(x,y,east?22:32)&&(east||edge||B()<.2))TREES.push({x,y,r:9+B()*8,pine:east&&B()<.7});
+  }
+  TREES.sort((a,b)=>a.y-b.y);
+}
+function drawBldg(g,p){
+  const[cx,cy,w,h]=p.b,x=cx-w/2,y=cy-h/2,c=p.roof;
+  g.fillStyle='rgba(40,30,10,.22)';rr(g,x+5,y+8,w,h+4,5);g.fill();
+  g.fillStyle='#efe0c0';rr(g,x+1,y+h-10,w-2,14,2);g.fill();g.strokeStyle='#a88f66';g.lineWidth=1;g.stroke();
+  g.fillStyle='#7a5230';g.fillRect(cx-4,y+h-5,8,9);
+  g.fillStyle='#6b5a48';p.win=[[cx-w*.3,y+h-1],[cx+w*.3,y+h-1]];for(const[wx,wy]of p.win)g.fillRect(wx-3,wy-3,6,5);
+  g.fillStyle=shade(c,1.12);rr(g,x-2,y-2,w+4,h/2+2,4);g.fill();
+  g.fillStyle=shade(c,.86);rr(g,x-2,y+h/2-2,w+4,h/2,4);g.fill();
+  g.strokeStyle='rgba(60,30,10,.16)';g.lineWidth=1;for(let yy=y+4;yy<y+h-4;yy+=6)line(g,x,yy,x+w,yy);
+  g.strokeStyle=shade(c,.6);g.lineWidth=2;line(g,x-2,y+h/2-2,x+w+2,y+h/2-2);
+  p.ch=[x+w*.74+4,y+h*.2+4];g.fillStyle='#8a7a6a';g.fillRect(p.ch[0]-5,p.ch[1]-5,10,10);g.fillStyle='#3a302a';g.fillRect(p.ch[0]-2.5,p.ch[1]-2.5,5,5);
+}
+function bake(){
+  bg.width=cv.width;bg.height=cv.height;
+  const g=bg.getContext('2d'),B=mulberry(777),k=cv.width/W;g.setTransform(k,0,0,k,0,0);
+  let gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#b8cf78');gr.addColorStop(.6,'#aac86a');gr.addColorStop(1,'#a0c064');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  gr=g.createLinearGradient(1000,0,1130,0);gr.addColorStop(0,'rgba(104,148,80,0)');gr.addColorStop(1,'rgba(104,148,80,.55)');g.fillStyle=gr;g.fillRect(1000,0,280,H);
+  for(let i=0;i<1400;i++){g.fillStyle=B()<.5?'rgba(214,226,134,.17)':'rgba(104,150,70,.13)';ell(g,B()*W,B()*H,8+B()*26,5+B()*14)}
+  g.strokeStyle='rgba(86,128,58,.4)';g.lineWidth=1;for(let i=0;i<1800;i++){const x=B()*W,y=B()*H;line(g,x,y,x+1.5,y-4)}
+  // 畑・麦畑・牧場
+  g.fillStyle='#8f6b43';rr(g,75,205,205,125,6);g.fill();
+  for(let y=216;y<326;y+=14){g.strokeStyle='#7a5a36';g.lineWidth=5;line(g,82,y,273,y);for(let x=86;x<272;x+=12){const o=B()<.14;g.fillStyle=o?'#e08a3a':B()<.5?'#5d9a3f':'#6fae4a';circ(g,x+B()*2,y,o?3.8:3.1)}}
+  g.fillStyle='#dcbc5c';rr(g,75,488,205,130,6);g.fill();
+  g.lineWidth=2;for(let y=494;y<614;y+=7){g.strokeStyle=y%14<7?'#c9a646':'#ecd27a';line(g,80,y,275,y)}
+  g.fillStyle='#c0d884';rr(g,1075,585,180,175,10);g.fill();g.strokeStyle='#9a7a50';g.lineWidth=1.6;g.stroke();
+  g.fillStyle='#8a6b45';for(let x=1075;x<=1255;x+=18){circ(g,x,585,2.4);circ(g,x,760,2.4)}for(let y=603;y<760;y+=18){circ(g,1075,y,2.4);circ(g,1255,y,2.4)}
+  // 花
+  const fc=['#f6f0d8','#f2b8c8','#f4d860','#d8a8e8'];
+  for(let i=0;i<260;i++){const x=B()*W,y=B()*H;if(clearOf(x,y,12)){g.fillStyle=fc[i%4];circ(g,x,y,1.7);circ(g,x+3,y+2,1.4)}}
+  // 道
+  g.lineCap='round';g.lineJoin='round';
+  for(const pass of[0,1])for(const[a,b,sp]of EDGE){g.strokeStyle=pass?'#e0c898':'#b79866';g.lineWidth=(sp?8:15)+(pass?0:4);line(g,NODE[a].x,NODE[a].y,NODE[b].x,NODE[b].y)}
+  g.fillStyle='rgba(150,120,80,.3)';for(const[a,b]of EDGE){const A=NODE[a],C=NODE[b];for(let i=0;i<dist(A,C)/14;i++){const t=B();circ(g,A.x+(C.x-A.x)*t+(B()-.5)*8,A.y+(C.y-A.y)*t+(B()-.5)*8,1.1)}}
+  // 川と橋
+  const riv=(w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();RIV.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()};
+  riv(58,'#d8c898');riv(46,'#68aec6');riv(30,'#84c2d4');riv(10,'rgba(190,230,236,.5)');
+  g.fillStyle='rgba(40,30,10,.2)';rr(g,930,424,74,24,3);g.fill();
+  g.fillStyle='#b08454';rr(g,928,418,74,24,3);g.fill();g.strokeStyle='#8a6238';g.lineWidth=1;for(let x=934;x<1000;x+=7)line(g,x,419,x,441);
+  g.strokeStyle='#6f4c28';g.lineWidth=3;line(g,928,418,1002,418);line(g,928,442,1002,442);
+  // 桟橋と小舟
+  g.fillStyle='#b08454';rr(g,926,705,52,14,2);g.fill();g.strokeStyle='#8a6238';g.lineWidth=1;for(let x=932;x<976;x+=7)line(g,x,706,x,718);
+  g.save();g.translate(988,756);g.rotate(.35);g.fillStyle='#7a5230';ell(g,0,0,13,6);g.fillStyle='#b08454';ell(g,0,0,10,3.6);g.restore();
+  // 広場と井戸
+  g.fillStyle='#e6d2a6';circ(g,640,420,60);g.strokeStyle='#b79866';g.lineWidth=2;g.beginPath();g.arc(640,420,60,0,6.2832);g.stroke();
+  g.strokeStyle='rgba(150,120,80,.35)';g.lineWidth=1.5;g.setLineDash([7,5]);for(let r=20;r<58;r+=9){g.beginPath();g.arc(640,420,r,0,6.2832);g.stroke()}g.setLineDash([]);
+  g.fillStyle='rgba(40,30,10,.22)';circ(g,643,424,13);g.fillStyle='#a39c8e';circ(g,640,420,12);g.fillStyle='#3d6b80';circ(g,640,420,7);g.fillStyle='#7a5230';g.fillRect(626,418.5,28,3);
+  // 小物
+  for(const[sx,sy,c]of[[522,476,'#c8553f'],[566,486,'#4a8fb0']]){g.fillStyle='rgba(40,30,10,.2)';g.fillRect(sx+3,sy+5,38,24);for(let i=0;i<6;i++){g.fillStyle=i%2?'#f6ecd4':c;g.fillRect(sx+i*6.34,sy,6.34,22)}g.fillStyle='#b08454';g.fillRect(sx+4,sy+24,30,7);for(let i=0;i<4;i++){g.fillStyle=fc[i];circ(g,sx+9+i*7,sy+27.5,2.2)}}
+  g.fillStyle='#8a6238';circ(g,764,548,10);g.fillStyle='#c09a64';circ(g,764,548,8);g.fillStyle='#8a6238';circ(g,712,592,7);circ(g,828,594,7);g.fillStyle='#b08454';circ(g,712,592,5);circ(g,828,594,5);
+  for(let i=0;i<6;i++){g.fillStyle='#7a5a36';rr(g,582+(i%3)*27,712+Math.floor(i/3)*32,22,26,3);g.fill();for(let j=0;j<6;j++){g.fillStyle=['#b78ad6','#e8a0b8','#f4f0d0','#8fd08a'][(i+j)%4];circ(g,587+(i%3)*27+(j%2)*11,718+Math.floor(i/3)*32+Math.floor(j/2)*7,2.6)}}
+  g.strokeStyle='#7a5a36';g.lineWidth=1;line(g,440,610,486,610);['#e6a3b8','#8ab4d8','#f0d890'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(444+i*14,610,10,22)});
+  g.fillStyle='#b08454';rr(g,503,262,20,11,2);g.fill();g.fillStyle='#e0b06a';circ(g,508,267,3);circ(g,516,267,3);
+  g.fillStyle='#8a8478';circ(g,752,368,9);g.fillStyle='#4a4038';circ(g,752,368,5.5);g.fillStyle='#3a3a40';g.fillRect(768,372,13,7);
+  for(const[lx2,ly2]of[[1160,228],[1166,238],[1158,248]]){g.fillStyle='#8a5a33';rr(g,lx2,ly2,34,8,4);g.fill();g.fillStyle='#d8b888';circ(g,lx2+31,ly2+4,3)}
+  for(const[sx,sy]of[[1128,262],[1176,274],[1110,232]]){g.fillStyle='#8a5a33';circ(g,sx,sy,6);g.fillStyle='#d8b888';circ(g,sx,sy,4)}
+  g.fillStyle='#8a5a33';rr(g,904,520,24,6,2);g.fill();
+  g.fillStyle='#c2402a';circ(g,625,180,3.2);circ(g,655,180,3.2);g.fillRect(620,176,40,4);
+  for(const[x,y]of LAMPS){g.fillStyle='#5a4630';circ(g,x,y,3.2);g.fillStyle='#f0d070';circ(g,x,y,1.7)}
+  // 木と建物（手前のものほど後に描く）
+  const items=[...TREES.map(t=>({y:t.y,t})),...Object.values(PL).filter(p=>p.b).map(p=>({y:p.b[1]+p.b[3]/2,p}))].sort((a,b)=>a.y-b.y);
+  for(const it of items){
+    if(it.p){drawBldg(g,it.p);continue}
+    const{x,y,r,pine}=it.t;g.fillStyle='rgba(30,50,20,.24)';ell(g,x+5,y+6,r,r*.62);
+    g.fillStyle=pine?'#3f7a48':'#5a984a';circ(g,x,y,r);g.fillStyle=pine?'#4f8f55':'#72ae5a';circ(g,x-2,y-2.5,r*.7);g.fillStyle=pine?'#68a662':'#94c670';circ(g,x-3.5,y-4,r*.36);
+  }
+}
+function resize(){
+  const st=document.getElementById('stage'),w=st.clientWidth-20,h=st.clientHeight-20,s=Math.max(.2,Math.min(w/W,h/H)),d=window.devicePixelRatio||1;
+  cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.width=Math.round(W*s*d);cv.height=Math.round(H*s*d);bake();
+}
+// ───────── 絵：動く部分 ─────────
+let sel=null,hover=null,speed=1;
+const SM=[],SPK=Array.from({length:28},()=>({y:VR()*H,o:(VR()-.5)*30,p:VR()*6.28}));
+const FLY=Array.from({length:24},()=>({y:VR()*H,o:(VR()-.5)*110,p:VR()*6.28}));
+const SHEEP=Array.from({length:6},()=>({x:1100+VR()*130,y:625+VR()*110,tx:1160,ty:680,f:1}));
+const CLOUD=Array.from({length:3},(_,i)=>({x:i*520+VR()*200,y:120+i*260,r:150+VR()*80}));
+function nightF(){const h=T.h;return h>=20||h<4.5?1:h>=17.5?(h-17.5)/2.5:h<7?1-(h-4.5)/2.5:0}
+function drawPerson(g,v,walk){ // 原点＝足もと
+  const sw=walk?Math.sin(walk*.9):0,c=v.col,j=v.job;
+  g.fillStyle='#4a3524';ell(g,-2.4,-1+sw*1.2,2,1.6);ell(g,2.4,-1-sw*1.2,2,1.6);
+  g.fillStyle=c;ell(g,0,-7,5.4,6.2);g.strokeStyle=shade(c,.68);g.lineWidth=.8;g.stroke();
+  g.fillStyle=shade(c,.84);circ(g,-5.6,-7+sw*1.5,1.9);circ(g,5.6,-7-sw*1.5,1.9);
+  if(j==='baker'||j==='tavern'){g.fillStyle='#fbf6ea';ell(g,0,-5.5,3.2,4.2)}
+  if(j==='elder'){g.fillStyle='#8a5a33';g.fillRect(6.2,-16,1.2,16)}
+  g.fillStyle=v.skin;circ(g,0,-15,4.7);
+  if(j==='herb'||j==='weaver'||j==='tavern'||j==='farmer'||j==='fisher'||j==='baker'){g.fillStyle=v.hair;ell(g,-v.face*1.5,-12.6,5.2,3.6);g.fillStyle=v.skin;circ(g,v.face*.6,-14.4,4)}
+  g.fillStyle=v.hair;g.beginPath();g.arc(0,-15.6,4.9,Math.PI,0);g.closePath();g.fill();
+  g.fillStyle='#2a1a10';circ(g,-1.6+v.face*.7,-14.2,.62);circ(g,1.6+v.face*.7,-14.2,.62);
+  if(j==='elder'){g.fillStyle='#f0f0ea';ell(g,v.face*.5,-11,2.6,2.4)}
+  if(j==='farmer'||j==='grain'||j==='shepherd'){g.fillStyle='#e3c878';ell(g,0,-18.2,7,2.7);g.fillStyle='#d2b062';ell(g,0,-19.6,3.7,2.5)}
+  else if(j==='baker'){g.fillStyle='#fffdf6';circ(g,-2.2,-20,2.6);circ(g,2.2,-20,2.6);circ(g,0,-21.2,2.8);g.fillRect(-3.6,-19.4,7.2,2)}
+  else if(j==='smith'){g.fillStyle='#b8402e';g.fillRect(-4.8,-18.6,9.6,2.2)}
+  else if(j==='fisher'){g.fillStyle='#2f6f90';g.beginPath();g.arc(0,-17,4.6,Math.PI,0);g.fill();g.fillRect(v.face>0?0:-6.5,-17.4,6.5,1.5)}
+  else if(j==='wood'){g.fillStyle='#4f7a45';g.beginPath();g.arc(0,-16.6,4.9,Math.PI,0);g.fill();circ(g,0,-21.6,1.4)}
+  else if(j==='tavern'){g.fillStyle=v.hair;circ(g,0,-21,2.6)}
+  else if(j==='herb'){g.fillStyle='#f08aa8';circ(g,-3.4*v.face,-18.6,1.6)}
+  else if(j==='merchant'){g.fillStyle='#5a3a80';ell(g,0,-18.4,6,2.2);g.fillRect(-3.2,-22.6,6.4,4.4);g.fillStyle='#f0c840';g.fillRect(2.4,-24.6,1.3,4)}
+  else if(j==='weaver'){g.fillStyle='#f6f0d8';circ(g,-3,-19.4,1.5);circ(g,3,-19.4,1.5)}
+}
+function activeAt(pid){return V.some(v=>v.at===pid&&v.state!=='walk'&&(v.home===pid||v.J.place===pid)&&(v.hidden||v.task.kind==='work'||v.task.kind==='eat'||v.task.kind==='idle'))}
+let lastNow=0;
+function draw(now){
+  const g=ctx,k=cv.width/W,nf=nightF(),t=now/1000,vdt=Math.min(.1,(now-lastNow)/1000)*(speed?1:0);lastNow=now;
+  g.setTransform(k,0,0,k,0,0);g.drawImage(bg,0,0,W,H);
+  // 川のきらめき
+  g.lineCap='round';g.lineWidth=1.4;
+  for(const s of SPK){s.y=(s.y+16*vdt)%H;const x=riverX(s.y)+s.o*.6,a=.25+.35*Math.sin(t*2+s.p);g.strokeStyle=`rgba(255,255,255,${Math.max(0,a)})`;line(g,x,s.y,x+1.5,s.y+6)}
+  // 羊
+  for(const s of SHEEP){
+    if(Math.hypot(s.tx-s.x,s.ty-s.y)<2||VR()<vdt*.15){if(nf>.6){s.tx=1200+VR()*40;s.ty=715+VR()*30}else{s.tx=1090+VR()*150;s.ty=612+VR()*135}}
+    const dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy)||1,sp=Math.min(d,7*vdt);s.x+=dx/d*sp;s.y+=dy/d*sp;if(Math.abs(dx)>1)s.f=dx>0?1:-1;
+    g.fillStyle='rgba(30,40,20,.2)';ell(g,s.x+1,s.y+3,6,2.4);g.fillStyle='#faf6ea';ell(g,s.x,s.y,6,4.6);circ(g,s.x-2,s.y-2.4,2.8);circ(g,s.x+2,s.y-2.2,2.8);g.fillStyle='#3a3028';circ(g,s.x+s.f*5.4,s.y-.6,2.2);
+  }
+  // 選んだ人から見た気持ちの線
+  if(sel){g.setLineDash([5,5]);for(const o of V){if(o===sel)continue;const x=opv(sel,o),p=o.hidden?{x:PL[o.home].b[0],y:PL[o.home].b[1]}:o,q=sel.hidden?{x:PL[sel.home].b[0],y:PL[sel.home].b[1]}:sel;
+      if(Math.abs(x)<12)continue;g.strokeStyle=x>0?`rgba(70,140,60,${Math.min(.85,x/60)})`:`rgba(200,60,40,${Math.min(.85,-x/60)})`;g.lineWidth=1.2+Math.abs(x)/40;line(g,q.x,q.y-8,p.x,p.y-8)}g.setLineDash([])}
+  // 鍛冶場の火
+  if(V[3].task.kind==='work'&&V[3].state!=='walk'){g.fillStyle=`rgba(255,${140+Math.sin(t*9)*40|0},40,.9)`;circ(g,752,368,4.4+Math.sin(t*7)*.8)}
+  // 村人
+  const vis=V.filter(v=>!v.hidden).sort((a,b)=>a.y-b.y);
+  for(const v of vis){
+    const walking=v.state==='walk',bob=v.state==='stay'&&v.task.kind==='work'?Math.sin(t*5+v.i)*.7:0;
+    g.fillStyle='rgba(30,30,10,.25)';ell(g,v.x,v.y+1,7.5,3);
+    if(v===sel||v===hover){g.strokeStyle=v===sel?'#fff3b0':'rgba(255,255,255,.7)';g.lineWidth=2;g.beginPath();g.ellipse(v.x,v.y+1,11,5,0,0,6.2832);g.stroke()}
+    g.save();g.translate(v.x,v.y+bob);g.scale(1.38,1.38);drawPerson(g,v,walking?v.walkT:0);g.restore();
+  }
+  // 煙
+  for(const kk in PL){const p=PL[kk];if(p.ch&&activeAt(kk)&&VR()<vdt*2.4)SM.push({x:p.ch[0],y:p.ch[1],vx:5+VR()*5,vy:-9-VR()*5,life:0,max:2.6+VR()})}
+  for(let i=SM.length-1;i>=0;i--){const s=SM[i];s.life+=vdt;if(s.life>s.max){SM.splice(i,1);continue}s.x+=s.vx*vdt;s.y+=s.vy*vdt;g.fillStyle=`rgba(245,240,230,${.42*(1-s.life/s.max)})`;circ(g,s.x,s.y,3+s.life*3.2)}
+  // 雲の影
+  if(nf<1){g.fillStyle=`rgba(40,50,30,${.07*(1-nf)})`;for(const c of CLOUD){c.x+=9*vdt;if(c.x-c.r*1.6>W)c.x=-c.r*1.6;ell(g,c.x,c.y,c.r*1.6,c.r*.7)}}
+  // 夜：暗がりを重ね、明かりの所だけ抜く
+  if(nf>.01){
+    const L=[];
+    if(nf>.2)for(const[x,y]of LAMPS)L.push([x,y,74,.9]);
+    for(const kk in PL){const p=PL[kk];if(p.win&&V.some(v=>v.at===kk&&v.state!=='walk'&&!(v.hidden&&v.task.kind==='sleep')&&(v.home===kk||v.J.place===kk))){p.lit=true;for(const[x,y]of p.win)L.push([x,y+6,46,.95])}else p.lit=false}
+    for(const v of vis)L.push([v.x,v.y-8,36,.62]);
+    lx.globalCompositeOperation='source-over';lx.clearRect(0,0,W,H);lx.fillStyle=`rgba(18,24,60,${.72*nf})`;lx.fillRect(0,0,W,H);
+    lx.globalCompositeOperation='destination-out';
+    for(const[x,y,r,a]of L){const gr=lx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${a})`);gr.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=gr;lx.fillRect(x-r,y-r,r*2,r*2)}
+    g.drawImage(lc,0,0);
+    g.globalCompositeOperation='lighter';
+    for(const[x,y,r]of L){const gr=g.createRadialGradient(x,y,0,x,y,r*.6);gr.addColorStop(0,`rgba(255,170,80,${.2*nf})`);gr.addColorStop(1,'rgba(255,170,80,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
+    if(nf>.5)for(const f of FLY){f.y=(f.y+3*vdt)%H;const a=(.5+.5*Math.sin(t*2.6+f.p))*nf;g.fillStyle=`rgba(246,240,130,${a*.9})`;circ(g,riverX(f.y)+f.o+Math.sin(t*.7+f.p)*14,f.y+Math.cos(t*.9+f.p)*8,1.5)}
+    g.globalCompositeOperation='source-over';
+    g.fillStyle=`rgba(255,216,120,${nf})`;for(const kk in PL){const p=PL[kk];if(p.lit)for(const[x,y]of p.win)g.fillRect(x-3,y-3,6,5)}
+  }
+  const w=Math.max(0,1-Math.abs(T.h-18.3)/1.6)+Math.max(0,1-Math.abs(T.h-5.8)/1.3);
+  if(w>0){g.fillStyle=`rgba(255,140,70,${.17*w})`;g.fillRect(0,0,W,H)}
+  // 寝息・病気のしるし
+  g.textAlign='center';g.textBaseline='middle';
+  for(const v of V)if(v.hidden){const b=PL[v.home].b,up=(t*.6+v.i*.37)%1;g.font='bold 12px sans-serif';g.fillStyle=v.task.kind==='sleep'?`rgba(235,240,255,${1-up})`:`rgba(255,200,190,${1-up*.6})`;g.fillText(v.task.kind==='sleep'?'z':'熱',b[0]+up*8,b[1]-b[3]/2-6-up*14)}
+  // 名前とふきだし
+  for(const v of vis){
+    const on=v===sel||v===hover;g.font=(on?'bold 12px ':'10.5px ')+'"Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif';
+    g.lineWidth=3;g.strokeStyle='rgba(40,25,10,.78)';g.strokeText(v.name,v.x,v.y+11);g.fillStyle=on?'#fff3b0':'#fff8e8';g.fillText(v.name,v.x,v.y+11);
+    if(v.state==='talk'&&v.talk){const bx=v.x+v.face*-9,by=v.y-40;g.fillStyle='rgba(255,252,240,.96)';rr(g,bx-9,by-9,18,17,6);g.fill();g.beginPath();g.moveTo(bx-2,by+7);g.lineTo(bx+v.face*5,by+13);g.lineTo(bx+3,by+7);g.fill();
+      g.font='bold 12px sans-serif';g.fillStyle=v.talk.color||'#4a3524';g.fillText(v.talk.ch,bx,by)}
+  }
+  if(sel&&sel.hidden){const b=PL[sel.home].b;g.strokeStyle='#fff3b0';g.lineWidth=2;rr(g,b[0]-b[2]/2-5,b[1]-b[3]/2-5,b[2]+10,b[3]+14,7);g.stroke()}
+  for(let i=FX.length-1;i>=0;i--){const f=FX[i],a=(now-f.t0)/2800;if(a>1){FX.splice(i,1);continue}
+    g.font='bold 14px "Hiragino Maru Gothic ProN","Yu Gothic UI",sans-serif';g.globalAlpha=1-a*a;g.lineWidth=3.5;g.strokeStyle='rgba(255,252,240,.95)';g.strokeText(f.text,f.x,f.y-a*24);g.fillStyle=f.color;g.fillText(f.text,f.x,f.y-a*24);g.globalAlpha=1}
+}
+// ───────── パネル ─────────
+const $=id=>document.getElementById(id);
+let tab='rel',shown=null;const openDet=new Set();
+function doing(v){
+  const pn=PL[v.task.place]?PL[v.task.place].name:'';
+  if(v.state==='talk')return'立ち話のさいちゅう';if(v.state==='walk')return pn+'へ向かっている';
+  return{sleep:'眠っている',rest:'熱で寝込んでいる',work:v.J.verb+'のさいちゅう',eat:'食事中',buy:'買い物に来ている',idle:pn+'でひと休み',visit:'人を訪ねている',tavern:'酒場でくつろいでいる',gruel:'おかゆをいただいている',nurse:'看病をしている'}[v.task.kind]||'';
+}
+const dotH=v=>`<span class="dot" style="background:${v.col}"></span>`;
+function rumBlock(R0,ver){
+  const id='r'+R0.rid,last=R0.tells.length?R0.tells[R0.tells.length-1].text:R0.truth.text;
+  let h='<div class="rum">';
+  if(ver)h+=`「${esc(ver.text)}」<div class="meta">${ver.src==='self'?'自分の身に起きたこと':ver.src==='saw'?'その場で見た':V[ver.from].name+'から聞いた'}・${ver.d}日目 ${part(ver.m)}</div>`;
+  else h+=`「${esc(last)}」<div class="meta">${R0.day}日目 ${part(R0.min)}の出来事・知っている人 ${R0.know.size}人・伝わった回数 ${R0.tells.length}</div>`;
+  h+=`<details ${openDet.has(id)?'open':''}><summary data-det="${id}">ほんとうの話と、伝わり方</summary><div class="truth">実際に起きたこと：${esc(R0.truth.text)}</div>`;
+  h+=R0.tells.length?'<ol>'+R0.tells.map(t=>`<li>${V[t.from].name}→${V[t.to].name}：<span class="${t.changed?'chg':''}">${esc(t.text)}</span></li>`).join('')+'</ol><div class="meta">色つきは、伝えるときに話が変わったところ</div>':'<div class="meta">まだだれにも伝わっていない</div>';
+  return h+'</details></div>';
+}
+function render(){
+  dirty=false;
+  const head=$('phead'),body=$('pbody'),keep=shown===(sel?sel.i+tab:'village')?body.scrollTop:0;shown=sel?sel.i+tab:'village';
+  let h='';
+  if(!sel){
+    head.innerHTML='<h1>こもれび村</h1><div class="sub">12人の村人が、それぞれの都合で暮らしています。出来事は台本なしに、村人どうしのやりとりから生まれます。</div>';
+    h+='<h2>村人</h2><div class="chips">'+V.map(v=>`<button class="chip" data-v="${v.i}">${dotH(v)}${v.name}<small>${v.J.label}</small></button>`).join('')+'</div>';
+    if(FEUDS.length)h+='<h2>仲たがい中</h2><ul class="log">'+FEUDS.map(f=>`<li class="fight">${f.a.name} と ${f.b.name}（${esc(f.cause)}）</li>`).join('')+'</ul>';
+    h+='<h2>村のできごと</h2><ul class="log">'+LOG.slice(-40).reverse().map(l=>`<li class="${l.type}"><span class="dt">${l.d}日目 ${tstr(l.m)}</span>${esc(l.text)}</li>`).join('')+'</ul>';
+    h+='<h2>うわさの広まり</h2>'+(RUM.length?RUM.slice(-14).reverse().map(r=>rumBlock(r)).join(''):'<div class="empty">まだうわさは立っていない。</div>');
+  }else{
+    const v=sel,tr=Object.keys(TRAITW).filter(k=>v.tr[k]>=.7||v.tr[k]<=.3).map(k=>TRAITW[k][v.tr[k]>=.7?1:0]).join('・');
+    const inv=Object.keys(v.inv).filter(k=>v.inv[k]>0).map(k=>k+v.inv[k]).join(' ');
+    const m=(l,x)=>`<span>${l}</span><div class="meter"><i style="width:${clamp(x,0,100)}%"></i></div>`;
+    head.innerHTML=`<button class="back" data-back="1">← 村全体にもどる</button><div class="who"><canvas id="port" width="136" height="136" style="width:68px;height:68px"></canvas><div><h1>${v.name}</h1><div class="sub">${v.J.label}・${tr}<br>いま：${doing(v)}${v.want?`　ほしい物：${v.want}`:''}</div></div></div>
+      <div class="needs">${m('おなか',100-v.hunger)}${m('元気',v.energy)}${m('きげん',50+v.mood)}${m('人恋しさ',v.social)}</div>
+      <div class="sub">持ち物：${v.coin}コイン ${esc(inv)}</div>
+      <div class="tabs">${[['rel','みんなへの気持ち'],['diary','日記'],['rum','耳にしたうわさ']].map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div>`;
+    const pg=$('port').getContext('2d');pg.translate(68,126);pg.scale(4.7,4.7);drawPerson(pg,Object.create(v,{face:{value:1}}),0);
+    if(tab==='rel'){
+      h+='<div class="legend">棒は'+v.name+'の気持ち、○は相手が'+v.name+'をどう思っているか。行をクリックするとその人へ。</div>';
+      for(const o of V.filter(o=>o!==v).sort((a,b)=>v.op[b.i]-v.op[a.i])){
+        const x=v.op[o.i],y=o.op[v.i],w=v.why[o.i],f=feudOf(v,o);
+        h+=`<div class="rel" data-v="${o.i}"><span>${dotH(o)}${o.name}</span><div class="bar"><i style="left:${x>=0?50:50+x/2}%;width:${Math.abs(x)/2}%;background:var(--${x>=0?'good':'bad'})"></i><b style="left:${50+y/2}%"></b></div><span class="lab">${opWord(x)}</span>`
+          +(w||f?`<div class="why">${f?'【仲たがい中】':''}${w?esc(w.t)+(w.d?`（${w.d}日目）`:'（むかしから）'):''}</div>`:'')+'</div>';
+      }
+    }else if(tab==='diary'){
+      const days=[...new Set(v.diary.map(e=>e.d))].sort((a,b)=>b-a).slice(0,7);
+      h+='<div class="diary">'+(days.length?days.map(d=>`<div class="dday">${d}日目</div>`+v.diary.filter(e=>e.d===d).map(e=>`<div class="${e.tag}"><span class="dt">${part(e.m)} ${tstr(e.m)}</span>${esc(e.text)}</div>`).join('')).join(''):'まだ何も書かれていない。')+'</div>';
+    }else{
+      const vs=[...v.rum.values()].sort((a,b)=>b.d*1440+b.m-a.d*1440-a.m).slice(0,20);
+      h+='<div class="legend">'+v.name+'が知っている形のうわさ。人から人へ伝わるうちに、元の話と食い違っていく。</div>'+(vs.length?vs.map(r=>rumBlock(RUM[r.rid],r)).join(''):'<div class="empty">まだ何も耳にしていない。</div>');
+    }
+  }
+  body.innerHTML=h;body.scrollTop=keep;
+  $('ticker').innerHTML=LOG.slice(-3).map(l=>`<div>${esc(l.text)}</div>`).join('');
+}
+function select(v){sel=v;if(v)$('hint').style.opacity=0;render()}
+// 再描画でボタンが差し替わってもクリックを取りこぼさないよう、押した瞬間に処理する
+$('panel').addEventListener('pointerdown',e=>{
+  const t=e.target.closest('[data-v],[data-tab],[data-back],[data-det]');if(!t)return;e.preventDefault();
+  if(t.dataset.v)select(V[+t.dataset.v]);else if(t.dataset.tab){tab=t.dataset.tab;render()}else if(t.dataset.back)select(null);
+  else{const id=t.dataset.det;openDet.has(id)?openDet.delete(id):openDet.add(id);render()}
+});
+$('panel').addEventListener('click',e=>{if(e.target.closest('summary'))e.preventDefault()});
+function pickAt(e){
+  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+  let best=null,bd=1e9;
+  for(const v of V){if(v.hidden)continue;const dx=Math.abs(x-v.x),dy=y-v.y;if(dx<14&&dy>-32&&dy<12){const d=dx+Math.abs(dy+10);if(d<bd){bd=d;best=v}}}
+  if(best)return best;
+  for(const k in PL){const b=PL[k].b;if(b&&Math.abs(x-b[0])<b[2]/2+4&&Math.abs(y-b[1])<b[3]/2+8)return V.find(v=>v.home===k&&v.hidden)||V.find(v=>v.home===k)}
+  return null;
+}
+cv.addEventListener('pointermove',e=>{hover=pickAt(e);cv.style.cursor=hover?'pointer':'default'});
+cv.addEventListener('pointerleave',()=>hover=null);
+cv.addEventListener('pointerdown',e=>{const v=pickAt(e);if(v){tab=sel?tab:'rel';select(v)}});
+const SPEEDS=[['⏸',0],['1×',1],['3×',3],['10×',10],['30×',30]];
+function drawSpeed(){$('spd').innerHTML=SPEEDS.map(([l,s])=>`<button class="${s===speed?'on':''}" data-s="${s}">${l}</button>`).join('')}
+$('spd').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){speed=+b.dataset.s;drawSpeed()}});
+addEventListener('keydown',e=>{if(e.key==='Escape')select(null);else if(e.key===' '){speed=speed?0:1;drawSpeed();e.preventDefault()}});
+addEventListener('error',e=>{const h=$('hint');h.textContent='エラーで止まりました: '+e.message;h.style.opacity=1;h.style.background='#a02a1a'});
+let clockMin=-1;
+function updClock(){
+  const m=Math.floor(T.min);if(m===clockMin)return;clockMin=m;
+  $('clock').textContent=`${T.day}日目 ${tstr(T.min)}　${part(T.min)}`;
+  const n=nightF(),o=$('orb');o.style.background=n>.5?'#dfe6f5':'#f6c23c';o.style.boxShadow=n>.5?'inset -4px -2px 0 #9aa6c8':'0 0 8px #f6c23c';
+}
+// ───────── 起動 ─────────
+// 日記が空のまま始まらないよう、最初の1日は開幕前に進めておく
+while(T.abs<1440+345)step(.5);
+live=true;
+let lastF=performance.now(),lastR=0;
+function frame(now){
+  const dt=Math.min(.1,(now-lastF)/1000);lastF=now;
+  let gm=dt*5*speed;while(gm>1e-6){const d=Math.min(.5,gm);step(d);gm-=d}
+  updClock();draw(now);
+  if(now-lastR>(dirty?450:1500)){lastR=now;render()}
+  requestAnimationFrame(frame);
+}
+resize();addEventListener('resize',resize);drawSpeed();render();requestAnimationFrame(frame);
+window.village={V,T,RUM,LOG,FEUDS,step,seed};
+</script>
+</body>
+</html>
