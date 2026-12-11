@@ -26,7 +26,7 @@ Claude Community のイベントで使う手順書とコンテンツを置くリ
 
 ## ハンズオン
 
-- [手元のファイルを片づける](common/handson/tidy-files/)（60 分）
+- [手元のファイルを片づける](common/handson/01-tidy-files/)（60 分）
 
 ## イベント
 

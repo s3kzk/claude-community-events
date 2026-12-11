@@ -13,5 +13,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   fi
   # shellcheck disable=SC2086
   python3 "$top/scripts/pii-check.py" --commits "$range" || status=1
+  # common/handson/ の文書は yomiyasu で推敲した版だけを公開する
+  python3 "$top/scripts/yomiyasu-gate.py" "$local_sha" "$remote_sha" || status=1
 done
 exit $status

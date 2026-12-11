@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# yomiyasu の推敲の作業場所と記録（公開しない）
+.yomiyasu/
+yomiyasu-work/
