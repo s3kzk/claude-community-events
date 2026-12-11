@@ -22,11 +22,17 @@ Claude Community のイベントで使う手順書とコンテンツを置くリ
 ## 準備手順
 
 - [Claude Code のセットアップ（Mac / Windows）](common/setup/claude-code/)
+- [Claude デスクトップアプリで Claude Code を使う（Mac / Windows・ターミナル不要）](common/setup/claude-desktop/)
+
+## ハンズオン
+
+- [手元のファイルを片づける](common/handson/tidy-files/)（60 分）
 
 ## イベント
 
 | 日付 | イベント | 投影資料 |
 |---|---|---|
+| 2027/1/27(水)（予定） | [Matsue \| Claude Code Workshop](events/2027-01-27-matsue-workshop/) | — |
 | 2026/12/9(水) | [Matsue \| Claude Fable 5.2 Build Day](events/2026-12-09-matsue-build-day/) | 待機スライド（[PDF](events/2026-12-09-matsue-build-day/slides/holding.pdf)） |
 | 2026/11/10(火) | [Nagoya \| Claude Code Meetup](events/2026-11-10-nagoya-claude-code-meetup/) | [PDF](events/2026-11-10-nagoya-claude-code-meetup/slides.pdf) ・ [HTML](events/2026-11-10-nagoya-claude-code-meetup/slides.html) |
 | 2026/9/26(土) | [Matsue \| Claude Meetup](events/2026-09-26-matsue-meetup/) | [PDF](events/2026-09-26-matsue-meetup/slides.pdf) ・ [HTML](events/2026-09-26-matsue-meetup/slides.html) |

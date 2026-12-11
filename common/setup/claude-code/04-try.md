@@ -57,4 +57,4 @@ https://platform.claude.com/settings/billing
 
 ![Console の請求画面。プロモーションクレジットの欄に受け取ったクレジットが出る](images/console-credits.png)
 
-> プロモーションクレジットの「適用対象」の欄には、使える製品が書いてあります。2026-12-07 時点の手元の画面では `Agent SDK、API、Batch API、Playground、Managed Agents` となっており、**Claude Code の名前はありませんでした。** イベントのクレジットで Claude Code を動かせるかは、当日に確かめてお知らせします。
+> プロモーションクレジットの「適用対象」の欄には、使える製品が書いてあります。2026-12-07 時点の手元の画面では `Agent SDK、API、Batch API、Playground、Managed Agents` となっており、Claude Code の名前はありません。それでも、Console のアカウントでサインインしたデスクトップアプリの Code タブで、このクレジットが使えることを主催者が確かめています（[デスクトップアプリの手順](../claude-desktop/)）。
